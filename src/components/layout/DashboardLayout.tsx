@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { FiBell, FiLogOut, FiMenu, FiX } from 'react-icons/fi';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { FiBell, FiExternalLink, FiLogOut, FiMenu, FiX } from 'react-icons/fi';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useGetMeQuery, useGetNotificationsQuery } from '../../app/api';
 import { clearCredentials, selectCurrentUser, selectIsAdmin, setCredentials } from '../../app/authSlice';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
@@ -10,6 +10,8 @@ import { DashboardSidebar } from './DashboardSidebar';
 
 export function DashboardLayout() {
   const navigate  = useNavigate();
+  const { pathname } = useLocation();
+  const pageName = pathname === '/dashboard' ? 'Overview' : pathname.split('/').filter(Boolean).at(-1)?.replace(/-/g, ' ') ?? 'Overview';
   const dispatch  = useAppDispatch();
   const user      = useAppSelector(selectCurrentUser);
   const isAdmin   = useAppSelector(selectIsAdmin);
@@ -40,7 +42,7 @@ export function DashboardLayout() {
     : 'AD';
 
   return (
-    <div className="flex h-screen bg-secondary-50 overflow-hidden">
+    <div className="flex h-dvh bg-secondary-50 overflow-hidden">
 
       {/* ── Mobile overlay ── */}
       {mobileSidebar && (
@@ -61,6 +63,7 @@ export function DashboardLayout() {
           collapsed={false}
           onToggle={() => setMobileSidebar(false)}
           onLogout={handleLogout}
+          onNavigate={() => setMobileSidebar(false)}
         />
       </div>
 
@@ -77,7 +80,7 @@ export function DashboardLayout() {
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
 
         {/* Topbar */}
-        <header className="h-16 shrink-0 bg-white border-b border-secondary-200 flex items-center justify-between px-4 md:px-6 gap-4">
+        <header className="h-20 shrink-0 bg-white border-b border-secondary-100 flex items-center justify-between px-4 md:px-8 gap-4">
 
           {/* Mobile hamburger */}
           <button
@@ -95,12 +98,15 @@ export function DashboardLayout() {
           </div>
 
           {/* Desktop spacer */}
-          <div className="hidden md:flex flex-1 items-center">
-            <img src={Logo} alt="Verto Holdings" className="h-7 object-contain" />
+          <div className="hidden md:flex flex-1 items-center gap-3 text-xs">
+            <Link to="/dashboard" className="text-secondary-500 hover:text-accent-700">Workspace</Link>
+            <span aria-hidden="true" className="text-secondary-300">/</span>
+            <span className="font-semibold capitalize text-secondary-800">{pageName}</span>
           </div>
 
           {/* Right actions */}
-          <div className="flex items-center gap-1 ml-auto">
+          <div className="flex items-center gap-2 ml-auto">
+            <Link to="/" target="_blank" rel="noopener noreferrer" className="mr-2 hidden items-center gap-2 rounded-lg border border-secondary-100 px-3 py-2 text-xs font-semibold text-secondary-600 transition hover:border-accent-200 hover:text-accent-700 sm:inline-flex">View website <FiExternalLink aria-hidden="true" size={13} /></Link>
 
             {/* Notifications */}
             <button
@@ -152,8 +158,8 @@ export function DashboardLayout() {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-6">
-          <Outlet />
+        <main className="flex-1 overflow-y-auto p-4 md:p-8">
+          <div className="mx-auto w-full max-w-[1600px]"><Outlet /></div>
         </main>
       </div>
 

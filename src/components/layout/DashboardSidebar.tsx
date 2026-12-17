@@ -18,7 +18,7 @@ import {
     FiUser,
     FiUsers,
 } from 'react-icons/fi';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { selectIsAdmin } from '../../app/authSlice';
 import { useAppSelector } from '../../app/hooks';
 import Logo from '../../assets/Logo.png';
@@ -51,15 +51,20 @@ const SECTIONS: SidebarSection[] = [
       { label: 'Testimonials',  href: '/dashboard/testimonials',  icon: <FiMessageSquare />},
       { label: 'Core Values',   href: '/dashboard/core-values',   icon: <FiStar />         },
       { label: 'Media',         href: '/dashboard/media',         icon: <FiImage />        },
-      { label: 'Hero Slides',      href: '/dashboard/hero-slides',      icon: <FiImage />        },
+      { label: 'Home Slides',      href: '/dashboard/hero-slides',      icon: <FiImage />        },
       { label: 'Timeline',         href: '/dashboard/timeline',         icon: <FiClock />        },
       { label: 'Certificates',     href: '/dashboard/certificates',     icon: <FiAward />        },
-      { label: 'Impact in Numbers', href: '/dashboard/impact-numbers',  icon: <FiBarChart2 />    },
-      { label: 'Pillars',          href: '/dashboard/pillars',          icon: <FiStar />         },
-      { label: 'Sustainability',   href: '/dashboard/sustainability-action', icon: <FiStar />     },
-      { label: 'Commitments',      href: '/dashboard/commitments',      icon: <FiStar />         },
       { label: 'News & Highlights', href: '/dashboard/news-highlights', icon: <FiImage />        },
       { label: 'Partners',      href: '/dashboard/partners',      icon: <FiUsers />        },
+    ],
+  },
+  {
+    title: 'Sustainability',
+    items: [
+      { label: 'Impact in Numbers', href: '/dashboard/impact-numbers',  icon: <FiBarChart2 />    },
+      { label: 'Pillars',          href: '/dashboard/pillars',          icon: <FiStar />         },
+      { label: 'Initiatives',   href: '/dashboard/sustainability-action', icon: <FiStar />     },
+      { label: 'Commitments',      href: '/dashboard/commitments',      icon: <FiStar />         },
     ],
   },
   {
@@ -93,9 +98,11 @@ interface DashboardSidebarProps {
   collapsed: boolean;
   onToggle:  () => void;
   onLogout:  () => void;
+  onNavigate?: () => void;
 }
 
-export function DashboardSidebar({ collapsed, onToggle, onLogout }: DashboardSidebarProps) {
+export function DashboardSidebar({ collapsed, onToggle, onLogout, onNavigate }: DashboardSidebarProps) {
+  const navigate = useNavigate();
   const isAdmin = useAppSelector(selectIsAdmin);
   const { pathname } = useLocation();
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
@@ -113,7 +120,7 @@ export function DashboardSidebar({ collapsed, onToggle, onLogout }: DashboardSid
             type="button"
             onClick={() => {
               if (!collapsed) toggleExpanded(item.label);
-              // when collapsed, navigate to first child
+              else if (item.children?.[0]?.href) navigate(item.children[0].href);
             }}
             title={collapsed ? item.label : undefined}
             className={[
@@ -144,6 +151,7 @@ export function DashboardSidebar({ collapsed, onToggle, onLogout }: DashboardSid
                 <NavLink
                   key={child.href}
                   to={child.href!}
+                  onClick={onNavigate}
                   end
                   className={({ isActive }) => [
                     'flex items-center gap-3 rounded-lg text-sm font-medium',
@@ -168,6 +176,7 @@ export function DashboardSidebar({ collapsed, onToggle, onLogout }: DashboardSid
       <NavLink
         key={item.href}
         to={item.href!}
+        onClick={onNavigate}
         end={item.href === '/dashboard'}
         title={collapsed ? item.label : undefined}
         className={({ isActive }) => [
@@ -193,22 +202,18 @@ export function DashboardSidebar({ collapsed, onToggle, onLogout }: DashboardSid
       className={[
         'relative flex flex-col bg-primary-900 border-r border-primary-900',
         'transition-all duration-300 ease-in-out shrink-0 h-full',
-        collapsed ? 'w-16' : 'w-60',
+        collapsed ? 'w-20' : 'w-64',
       ].join(' ')}
     >
       {/* ── Logo ── */}
       <div className={[
-        'flex items-center h-16 border-b border-primary-800 shrink-0 overflow-hidden',
+        'flex items-center h-20 border-b border-primary-800 shrink-0 overflow-hidden',
         collapsed ? 'justify-center px-0' : 'px-5 gap-3',
       ].join(' ')}>
-        <img
-          src={Logo}
-          alt="Verto Holdings"
-          className={['object-contain transition-all duration-300', collapsed ? 'h-7' : 'h-8'].join(' ')}
-        />
+        <div className="flex h-11 items-center justify-center rounded-lg bg-white px-2"><img src={Logo} alt="Verto Holdings" className={['object-contain transition-all duration-300', collapsed ? 'w-10' : 'w-24'].join(' ')} /></div>
         {!collapsed && (
           <span className="text-xs font-bold text-secondary-400 uppercase tracking-widest whitespace-nowrap">
-            Portal
+            Workspace
           </span>
         )}
       </div>
@@ -226,7 +231,7 @@ export function DashboardSidebar({ collapsed, onToggle, onLogout }: DashboardSid
           return (
             <div key={si} className="flex flex-col gap-0.5 px-2">
               {section.title && !collapsed && (
-                <p className="px-3 mb-1 text-[10px] font-bold uppercase tracking-widest text-secondary-600">
+                <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-secondary-400">
                   {section.title}
                 </p>
               )}
@@ -263,7 +268,7 @@ export function DashboardSidebar({ collapsed, onToggle, onLogout }: DashboardSid
         onClick={onToggle}
         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         className={[
-          'absolute -right-3 top-[72px] z-10',
+          'absolute -right-3 top-[92px] z-10',
           'w-6 h-6 rounded-full bg-primary-700 border border-primary-600',
           'flex items-center justify-center text-secondary-300',
           'hover:bg-primary-600 hover:text-white transition-colors duration-150 shadow-md',

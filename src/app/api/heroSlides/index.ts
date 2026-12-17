@@ -10,11 +10,11 @@ export const heroSlidesApi = apiSlice.injectEndpoints({
       query: (body) => ({ url: '/hero-slides', method: 'POST', body }),
       invalidatesTags: ['HeroSlides'],
     }),
-    updateHeroSlide: builder.mutation<any, { id: number; body: any }>({
+    updateHeroSlide: builder.mutation<any, { id: string | number; body: any }>({
       query: ({ id, body }) => ({ url: `/hero-slides/${id}`, method: 'PUT', body }),
       invalidatesTags: ['HeroSlides'],
     }),
-    deleteHeroSlide: builder.mutation<any, number>({
+    deleteHeroSlide: builder.mutation<any, string | number>({
       query: (id) => ({ url: `/hero-slides/${id}`, method: 'DELETE' }),
       invalidatesTags: ['HeroSlides'],
     }),

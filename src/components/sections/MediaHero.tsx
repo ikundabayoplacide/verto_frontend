@@ -2,7 +2,7 @@ export function MediaHero() {
   return (
     <section className="relative min-h-[55vh] flex items-end overflow-hidden">
       <img
-        src="/images/City.jpeg"
+        src="/images/gallery.jpg"
         alt="Verto Holdings Media"
         className="absolute inset-0 w-full h-full object-cover"
       />

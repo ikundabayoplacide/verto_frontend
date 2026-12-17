@@ -6,10 +6,9 @@ import { AboutValues } from '../components/sections/AboutValues';
 import { AboutTimeline } from '../components/sections/AboutTimeline';
 // import { AboutTeam } from '../components/sections/AboutTeam';
 import { AboutPartners } from '../components/sections/AboutPartners';
-import { Stats } from '../components/sections/Stats';
-import { CTA } from '../components/sections/CTA';
+// import { Stats } from '../components/sections/Stats';
 import {
-  useGetStatsQuery,
+  // useGetStatsQuery,
   useGetCoreValuesQuery,
   useGetTimelineQuery,
   // useGetTeamQuery,
@@ -17,7 +16,7 @@ import {
 } from '../app/api';
 
 export default function AboutPage() {
-  const { data: apiStats } = useGetStatsQuery();
+  // const { data: apiStats } = useGetStatsQuery();
   const { data: apiValues } = useGetCoreValuesQuery();
   const { data: apiTimeline } = useGetTimelineQuery();
   // const { data: apiTeam } = useGetTeamQuery();
@@ -28,12 +27,12 @@ export default function AboutPage() {
       <Navbar />
       <AboutHero />
       <AboutMission />
-      <Stats stats={apiStats} />
+      {/* <Stats stats={apiStats} /> */}
       <AboutValues values={apiValues} />
       <AboutTimeline milestones={apiTimeline} />
       {/* <AboutTeam team={apiTeam} /> */}
       <AboutPartners partners={apiPartners} />
-      <CTA />
+      {/* <CTA /> */}
       <Footer />
     </main>
   );

@@ -4,6 +4,9 @@ import { useGetServicesQuery } from '../app/api';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
 import { ImigongoPattern } from '../components/common/ImigongoPattern';
+import { CapabilityIcon } from '../components/common/CapabilityIcon';
+import { normalizeCapabilities } from '../data/capabilities';
+import type { Capability } from '../data/capabilities';
 
 type Service = {
   id: string;
@@ -12,7 +15,7 @@ type Service = {
   short: string;
   img: string;
   description: string[];
-  highlights: string[];
+  highlights: (string | Capability)[];
 };
 
 function ServicesHero() {
@@ -59,9 +62,9 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
         </div>
         <p className="line-clamp-3 text-sm leading-6 text-secondary-600">{service.short}</p>
         <ul className="mt-4 flex flex-wrap gap-2">
-          {service.highlights.slice(0, 3).map((h) => (
-            <li key={h} className="rounded-full bg-primary-50 px-2.5 py-1 text-[11px] font-semibold leading-4 text-primary-700">
-              {h}
+          {normalizeCapabilities(service.highlights).slice(0, 3).map((h, index) => (
+            <li key={index} className="rounded-full bg-primary-50 px-2.5 py-1 text-[11px] font-semibold leading-4 text-primary-700">
+              {h.label}
             </li>
           ))}
         </ul>
@@ -95,9 +98,9 @@ function ServiceDetail({ service, services }: { service: Service; services: Serv
           <p className="mb-4 text-xs font-black uppercase tracking-[0.24em] text-accent-400">Verto Holdings · Advisory</p>
           <h1 className="max-w-4xl text-4xl font-black uppercase leading-[0.98] tracking-tight text-white md:text-6xl lg:text-7xl">{service.title}</h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80">{service.short}</p>
-          <Link to="/contact" className="mt-8 inline-flex items-center gap-3 rounded-full bg-accent-500 px-6 py-3 font-bold text-white transition hover:bg-accent-400">
+          {/* <Link to="/contact" className="mt-8 inline-flex items-center gap-3 rounded-full bg-accent-500 px-6 py-3 font-bold text-white transition hover:bg-accent-400">
             Talk to our team <span aria-hidden="true">→</span>
-          </Link>
+          </Link> */}
         </div>
         <svg viewBox="0 0 1440 70" className="absolute bottom-0 inset-x-0 w-full text-white" preserveAspectRatio="none" aria-hidden="true">
           <polygon points="0,70 0,36 360,55 720,16 1080,48 1440,8 1440,70" fill="currentColor" />
@@ -107,8 +110,8 @@ function ServiceDetail({ service, services }: { service: Service; services: Serv
       <section className="py-16 md:py-24">
         <div className="mx-auto max-w-7xl space-y-12 px-6 lg:px-10">
           <article>
-            <p className="mb-3 text-xs font-black uppercase tracking-[0.2em] text-accent-600">How we help</p>
-            <h2 className="mb-8 text-3xl font-black uppercase tracking-tight text-primary-900 md:text-4xl">Strategy built around your goals</h2>
+            <p className="mb-3 text-md font-black uppercase tracking-[0.2em] text-accent-600">How we help</p>
+            {/* <h2 className="mb-8 text-3xl font-black uppercase tracking-tight text-primary-900 md:text-4xl">Strategy built around your goals</h2> */}
             <div className="space-y-5 text-base leading-8 text-secondary-600">
               {service.description.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
             </div>
@@ -118,14 +121,14 @@ function ServiceDetail({ service, services }: { service: Service; services: Serv
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-accent-500 text-xl font-black text-white">V</span>
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.2em] text-accent-600">What we deliver</p>
-                <h2 className="mt-1 text-2xl font-black text-primary-900">Key capabilities</h2>
+                {/* <h2 className="mt-1 text-2xl font-black text-primary-900">Key capabilities</h2> */}
               </div>
             </div>
             <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
-              {service.highlights.map((highlight, index) => (
-                <li key={highlight} className="flex items-start gap-2 text-sm font-medium leading-relaxed text-secondary-700">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white text-[10px] font-black text-accent-600">{String(index + 1).padStart(2, '0')}</span>
-                  {highlight}
+              {normalizeCapabilities(service.highlights).map((highlight, index) => (
+                <li key={index} className="flex items-center gap-3 text-sm font-medium leading-relaxed text-secondary-700">
+                  <CapabilityIcon capability={highlight} />
+                  {highlight.label}
                 </li>
               ))}
             </ul>

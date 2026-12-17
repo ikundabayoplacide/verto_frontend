@@ -25,7 +25,7 @@ export function About() {
             Verto Holdings Ltd is a Rwandan financial services and corporate
             finance firm incorporated in Kigali in 2018. It operates as a
             Securities Sponsor licensed by the Capital Market Authority of
-            Rwanda since 2025 and provides advisory and intermediary services in
+            Rwanda and Rwanda Stock Exchange (RSE) and provides advisory and intermediary services in
             the capital markets.
           </p>
           <p>

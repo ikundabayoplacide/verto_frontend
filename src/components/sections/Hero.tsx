@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useGetHeroSlidesQuery } from '../../app/api';
 
-const IMG = { sun: 'https://rcb.rw/svgs/sun.svg' };
+// const IMG = { sun: 'https://rcb.rw/svgs/sun.svg' };
 
 const VIDEOS = [
   '/images/vero3.mp4',
@@ -10,31 +11,35 @@ const VIDEOS = [
   
 ];
 
-export function Hero() {
+const DEFAULT_SLIDES = VIDEOS.map((videoUrl) => ({ id: videoUrl, videoUrl, imageUrl: '/images/City.jpg' }));
+
+function HeroBackground() {
+  const { data } = useGetHeroSlidesQuery();
+  const slides = useMemo(() => {
+    const active = (data ?? []).filter((slide) => slide.active !== false && (slide.videoUrl || slide.imageUrl));
+    return active.length ? [...active].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)) : DEFAULT_SLIDES;
+  }, [data]);
   const [current, setCurrent] = useState(0);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const [failedVideo, setFailedVideo] = useState('');
+  const slide = slides[current % slides.length];
+  const videoUrl = slide.videoUrl || '';
+  const showVideo = videoUrl && videoUrl !== failedVideo;
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    const onEnded = () => setCurrent((c) => (c + 1) % VIDEOS.length);
-    video.addEventListener('ended', onEnded);
-    return () => video.removeEventListener('ended', onEnded);
-  }, [current]);
+    const timer = window.setTimeout(() => setCurrent((index) => (index + 1) % slides.length), showVideo ? 30000 : 7000);
+    return () => window.clearTimeout(timer);
+  }, [current, slides, showVideo]);
 
+  return <>
+    <img src={slide.imageUrl || '/images/City.jpg'} alt="" className="absolute inset-0 h-full w-full object-cover" />
+    {showVideo && <video key={videoUrl} src={videoUrl} autoPlay muted playsInline loop={slides.length === 1} onEnded={() => setCurrent((index) => (index + 1) % slides.length)} onError={() => setFailedVideo(videoUrl)} className="absolute inset-0 h-full w-full object-cover" />}
+  </>;
+}
+
+export function Hero() {
   return (
     <section className="relative min-h-[100svh] w-full overflow-hidden">
-      <video
-        ref={videoRef}
-        key={VIDEOS[current]}
-        autoPlay
-        muted
-        playsInline
-        className="absolute inset-0 w-full h-full object-cover"
-      >
-        <source src={VIDEOS[current]} type="video/mp4" />
-        <img src="/images/City.jpg" alt="Verto Holdings" className="w-full h-full object-cover" />
-      </video>
+      <HeroBackground />
       <div className="absolute inset-0 bg-gradient-to-r from-primary-900/90 via-primary-900/60 to-primary-900/30" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 pt-20 md:pt-20 ">
@@ -69,7 +74,7 @@ export function Hero() {
         </div>
       </div>
 
-      <img src={IMG.sun} aria-hidden="true" className="absolute -top-10 -right-10 w-[420px] opacity-10 pointer-events-none select-none" />
+      {/* <img src={IMG.sun} aria-hidden="true" className="absolute -top-10 -right-10 w-[420px] opacity-10 pointer-events-none select-none" /> */}
 
       <svg viewBox="0 0 1440 120" className="absolute bottom-0 inset-x-0 w-full text-white" preserveAspectRatio="none">
         <polygon points="0,120 0,60 240,90 480,40 720,80 960,30 1200,70 1440,20 1440,120" fill="currentColor" />

@@ -2,8 +2,8 @@ import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
 import { Hero } from "../components/sections/Hero";
 import { About } from "../components/sections/About";
-import { Stats } from "../components/sections/Stats";
-import { Services } from "../components/sections/Services";
+// import { Stats } from "../components/sections/Stats";
+// import { Services } from "../components/sections/Services";
 import { WhyUs } from "../components/sections/WhyUs";
 // import { Projects } from "../components/sections/Projects";
 import { Testimonials } from "../components/sections/Testimonials";
@@ -11,9 +11,9 @@ import { CTA } from "../components/sections/CTA";
 // import { Contact } from "../components/sections/Contact";
 import { Partners } from "../components/sections/Partners";
 import {
-  useGetServicesQuery,
+  // useGetServicesQuery,
   useGetTestimonialsQuery,
-  useGetStatsQuery,
+  // useGetStatsQuery,
 } from "../app/api";
 
 function IconChat() {
@@ -45,9 +45,9 @@ function PlanFab() {
 }
 
 export default function LandingPage() {
-  const { data: apiServices } = useGetServicesQuery();
+  // const { data: apiServices } = useGetServicesQuery();
   const { data: apiTestimonials } = useGetTestimonialsQuery();
-  const { data: apiStats } = useGetStatsQuery();
+  // const { data: apiStats } = useGetStatsQuery();
 
   return (
     <main className="min-h-screen bg-white">
@@ -55,8 +55,8 @@ export default function LandingPage() {
       <Hero />
       <Partners />
       <About />
-      <Stats stats={apiStats} />
-      <Services services={apiServices} />
+      {/* <Stats stats={apiStats} /> */}
+      {/* <Services services={apiServices} /> */}
       <WhyUs />
       {/* <Projects /> */}
       <Testimonials testimonials={apiTestimonials} />

@@ -1,8 +1,8 @@
 
 import { Link } from 'react-router-dom';
 import Logo from '../../assets/Logo.png';
-import { useGetServicesQuery } from '../../app/api';
-import { SERVICES_DATA } from '../../data/services';
+// import { useGetServicesQuery } from '../../app/api';
+// import { SERVICES_DATA } from '../../data/services';
 
 const COMPANY = [
   { label: 'About Us', href: '/about' },
@@ -115,20 +115,24 @@ export function ImigongoPattern() {
 export function Footer() {
   const year = new Date().getFullYear();
 
-  const { data: apiServices = [] } = useGetServicesQuery();
-  const services = apiServices.length ? apiServices : SERVICES_DATA;
-  const servicesLinks = services.slice(0, 3).map(s => ({ label: s.title, href: `/services/${s.slug}` }));
+  // const { data: apiServices = [] } = useGetServicesQuery();
+  // const services = apiServices.length ? apiServices : SERVICES_DATA;
+  // const servicesLinks = services.slice(0, 3).map(s => ({ label: s.title, href: `/services/${s.slug}` }));
 
 
 
   return (
     <footer className="relative bg-primary-900 border-t border-primary-700">
-      <img src="/images/imigongo.png" alt="" className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none" />
+      <img
+        src="/images/imigongo.png"
+        alt=""
+        className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none"
+      />
       <div className="w-full h-[18px] overflow-hidden relative">
         <ImigongoPattern />
       </div>
       {/* Main grid */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-8 pt-8 pb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-8 pt-8 pb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
         {/* Brand */}
         <div className="flex flex-col gap-4 sm:col-span-2 lg:col-span-1">
           <Link to="/" aria-label="Verto Holdings  Home">
@@ -138,7 +142,7 @@ export function Footer() {
               className="h-12 w-auto object-contain"
             />
           </Link>
-        
+
           {/* Socials */}
           <ul className="flex items-center gap-3 mt-1" role="list">
             {SOCIALS.map((s) => (
@@ -162,7 +166,7 @@ export function Footer() {
         </div>
 
         {/* Services */}
-        <div className="flex flex-col gap-3">
+        {/* <div className="flex flex-col gap-3">
           <h3 className="text-sm font-semibold text-secondary-100 uppercase tracking-wider">
             Services
           </h3>
@@ -178,7 +182,7 @@ export function Footer() {
               </li>
             ))}
           </ul>
-        </div>
+        </div> */}
 
         {/* Company */}
         <div className="flex flex-col gap-3">
@@ -272,8 +276,6 @@ export function Footer() {
               </a>
             </li>
           </ul>
-
-
         </div>
       </div>
 
@@ -281,9 +283,9 @@ export function Footer() {
       <div className="relative z-10 border-t border-primary-700">
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-4 flex flex-col sm:flex-row items-center justify-center gap-2 text-xs text-secondary-100">
           <p>
-            © {year} Verto Holdings Ltd. All rights reserved. Powered by{" "}
+            © {year} Verto Holdings Ltd. All rights reserved. Developed by{" "}
             <a
-              href="https://santechinnovate.com/"
+              href="https://www.santechconnect.com/"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-primary-700 transition-colors duration-150 font-bold"
