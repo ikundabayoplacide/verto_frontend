@@ -86,7 +86,7 @@ export function WhyUs() {
                   </div>
                   <div>
                     <h3 className="mb-2 text-base font-black uppercase tracking-wide text-primary-900">{r.title}</h3>
-                    <p className="text-sm leading-relaxed text-secondary-500">{r.desc}</p>
+                    <p className="text-left text-sm leading-relaxed text-secondary-500">{r.desc}</p>
                   </div>
                 </div>
               ))}
@@ -104,7 +104,7 @@ export function WhyUs() {
                 </div>
                 <div>
                   <h3 className="mb-2 text-base font-black uppercase tracking-wide text-primary-900">{r.title}</h3>
-                  <p className="text-sm leading-relaxed text-secondary-500">{r.desc}</p>
+                  <p className="text-left text-sm leading-relaxed text-secondary-500">{r.desc}</p>
                 </div>
               </div>
             ))}

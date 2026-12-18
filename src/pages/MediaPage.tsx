@@ -18,7 +18,7 @@ export default function MediaPage() {
   })) ?? [];
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen bg-white [&>section_p]:text-justify">
       <Navbar />
       <MediaHero />
       <MediaHighlights highlights={highlights} />

@@ -4,6 +4,7 @@ export const contactApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     submitContact: builder.mutation<any, { name: string; email: string; phone?: string; subject?: string; message: string }>({
       query: (body) => ({ url: '/contact', method: 'POST', body }),
+      invalidatesTags: ['Contact', 'Notification'],
     }),
     getContacts: builder.query<any[], void>({
       query: () => '/contact',

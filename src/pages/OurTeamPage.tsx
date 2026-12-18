@@ -140,9 +140,9 @@ function MemberCard({ member, index }: { member: TeamMember; index: number }) {
               </div>
             </header>
             <div className="px-6 py-7 sm:px-10 sm:py-9">
-              {member.qualification && <p className="mb-5 border-l-2 border-accent-500 pl-4 text-sm leading-relaxed text-secondary-500">{member.qualification}</p>}
+              {member.qualification && <p className="mb-5 border-l-2 border-accent-500 pl-4 text-justify text-sm leading-relaxed text-secondary-500">{member.qualification}</p>}
               <div className="space-y-4">
-                {paras.map((p, i) => <p key={i} className="text-sm leading-7 text-secondary-600">{p}</p>)}
+                {paras.map((p, i) => <p key={i} className="text-justify text-sm leading-7 text-secondary-600">{p}</p>)}
               </div>
               {member.linkedin && <a href={member.linkedin} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex items-center gap-2 rounded border border-primary-200 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-primary-800 transition-colors hover:border-primary-900 hover:bg-primary-900 hover:text-white"><FiLinkedin size={15} /> LinkedIn profile</a>}
             </div>
@@ -164,36 +164,41 @@ export default function OurTeamPage() {
   const { data: members = [], isLoading } = useGetTeamQuery();
 
   return (
-    <PageLayout>
-
+    <PageLayout className="[&>section_p]:text-justify">
       {/* ── Intro — dark left + light right ── */}
       <section className="bg-white pt-20">
         <div className="max-w-7xl mx-auto">
           <div className="grid lg:grid-cols-[1fr_1.6fr] min-h-105">
-
             {/* LEFT dark panel */}
             <div className="bg-primary-900 px-10 py-16 lg:px-14 flex flex-col justify-between">
               <div>
                 <span className="flex items-center gap-3 mb-8">
                   <span aria-hidden="true" className="w-6 h-px bg-accent-400" />
-                  <span className="text-xs font-bold text-accent-400 uppercase tracking-[0.2em]">The People</span>
+                  <span className="text-xs font-bold text-accent-400 uppercase tracking-[0.2em]">
+                    The People
+                  </span>
                 </span>
                 <h1 className="text-5xl lg:text-6xl font-black text-white uppercase tracking-tight leading-[0.92] mb-8">
-                  Our<br />
+                  Our
+                  <br />
                   <span className="text-accent-400">Team</span>
                 </h1>
                 <p className="text-primary-200 leading-relaxed text-sm max-w-xs">
-                  Verto Holdings is driven by a multidisciplinary team of corporate finance professionals,
-                  capital market specialists, and ESG advisors — united by a commitment to sustainable
+                  Verto Holdings is driven by a multidisciplinary team of
+                  corporate finance professionals, capital market specialists,
+                  and ESG advisors — united by a commitment to sustainable
                   growth across Rwanda and East Africa.
                 </p>
               </div>
               <div className="mt-10 lg:mt-0">
                 <div className="h-px bg-primary-700 mb-6" />
-                <p className="text-xs font-bold text-primary-400 uppercase tracking-widest mb-2">Leadership</p>
+                <p className="text-xs font-bold text-primary-400 uppercase tracking-widest mb-2">
+                  Leadership
+                </p>
                 <p className="text-primary-300 text-sm leading-relaxed">
-                  Our leadership combines decades of experience, deep institutional networks,
-                  and a proven track record of delivering measurable results.
+                  Our leadership combines decades of experience, deep
+                  institutional networks, and a proven track record of
+                  delivering measurable results.
                 </p>
               </div>
             </div>
@@ -201,14 +206,17 @@ export default function OurTeamPage() {
             {/* RIGHT light panel */}
             <div className="px-10 py-16 lg:px-14 flex flex-col justify-center bg-secondary-50">
               <p className="text-secondary-700 leading-relaxed text-base mb-6 max-w-xl">
-                Verto Holdings combines deep expertise across corporate advisory, capital markets, private
-                equity, and ESG consulting. Our people work alongside governments, development finance
-                institutions, and private sector clients to unlock investment and catalyse long-term impact.
+                Verto Holdings combines deep expertise across corporate
+                advisory, capital markets, private equity, and ESG consulting.
+                Our people work alongside governments, development finance
+                institutions, and private sector clients to unlock investment
+                and catalyse long-term impact.
               </p>
-              <p className="text-secondary-500 leading-relaxed text-sm max-w-xl">
-                Through trusted partnerships, proven analytical tools, and hands-on implementation
-                experience, we design and deliver context-specific solutions that drive efficiency and
-                sustainable value creation across the region.
+              <p className="text-secondary-700 leading-relaxed text-base mb-6 max-w-xl">
+                Through trusted partnerships, proven analytical tools, and
+                hands-on implementation experience, we design and deliver
+                context-specific solutions that drive efficiency and sustainable
+                value creation across the region.
               </p>
             </div>
           </div>
@@ -218,7 +226,6 @@ export default function OurTeamPage() {
       {/* ── Core Team ── */}
       <section className="bg-white py-16">
         <div className="max-w-5xl mx-auto px-6 lg:px-10">
-
           {/* Section title */}
           <div className="flex items-center gap-6 mb-4" data-reveal>
             <h2 className="text-2xl font-black text-primary-900 uppercase tracking-tight whitespace-nowrap">
@@ -228,23 +235,41 @@ export default function OurTeamPage() {
           </div>
 
           {isLoading ? (
-            <div className="flex justify-center py-24"><Spinner size="lg" /></div>
+            <div className="flex justify-center py-24">
+              <Spinner size="lg" />
+            </div>
           ) : members.length > 0 ? (
             <div className="space-y-14">
-              {(['Board of Governance', 'Management Team'] as const).map((category) => {
-                const groupMembers = (members as TeamMember[]).filter((member) => member.category === category);
-                if (!groupMembers.length) return null;
-                return (
-                  <section key={category} aria-labelledby={`team-${category.replaceAll(' ', '-').toLowerCase()}`}>
-                    <h3 id={`team-${category.replaceAll(' ', '-').toLowerCase()}`} className="text-xl font-black text-primary-900 uppercase tracking-tight mb-4">{category}</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16">
-                      {groupMembers.map((member, i) => (
-                        <MemberCard key={member.id ?? member.name + i} member={member} index={i} />
-                      ))}
-                    </div>
-                  </section>
-                );
-              })}
+              {(["Board of Governance", "Management Team"] as const).map(
+                (category) => {
+                  const groupMembers = (members as TeamMember[]).filter(
+                    (member) => member.category === category,
+                  );
+                  if (!groupMembers.length) return null;
+                  return (
+                    <section
+                      key={category}
+                      aria-labelledby={`team-${category.replaceAll(" ", "-").toLowerCase()}`}
+                    >
+                      <h3
+                        id={`team-${category.replaceAll(" ", "-").toLowerCase()}`}
+                        className="text-xl font-black text-primary-900 uppercase tracking-tight mb-4"
+                      >
+                        {category}
+                      </h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16">
+                        {groupMembers.map((member, i) => (
+                          <MemberCard
+                            key={member.id ?? member.name + i}
+                            member={member}
+                            index={i}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  );
+                },
+              )}
             </div>
           ) : (
             <p className="text-secondary-400 text-center py-20">
@@ -261,22 +286,27 @@ export default function OurTeamPage() {
             <div>
               <span className="flex items-center gap-3 mb-6">
                 <span aria-hidden="true" className="w-6 h-px bg-accent-400" />
-                <span className="text-xs font-bold text-accent-400 uppercase tracking-[0.2em]">Collaborate</span>
+                <span className="text-xs font-bold text-accent-400 uppercase tracking-[0.2em]">
+                  Collaborate
+                </span>
               </span>
               <h2 className="text-4xl font-black text-white uppercase tracking-tight leading-tight mb-5">
-                Expert<br />
+                Expert
+                <br />
                 <span className="text-accent-400">Consultants</span>
               </h2>
               <p className="text-primary-300 leading-relaxed text-sm max-w-sm">
-                We work with a diverse network of sector specialists and expert consultants with regional
-                representation and proven capacity to deliver across technical, policy, and operational domains.
+                We work with a diverse network of sector specialists and expert
+                consultants with regional representation and proven capacity to
+                deliver across technical, policy, and operational domains.
               </p>
             </div>
             <div>
               <p className="text-primary-200 leading-relaxed mb-8">
-                Interested in joining our network? Share your expertise with us to be considered for
-                our consultant and partner programme. We are always looking for professionals who share
-                our commitment to sustainable growth across East Africa.
+                Interested in joining our network? Share your expertise with us
+                to be considered for our consultant and partner programme. We
+                are always looking for professionals who share our commitment to
+                sustainable growth across East Africa.
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link
@@ -296,7 +326,6 @@ export default function OurTeamPage() {
           </div>
         </div>
       </section>
-
     </PageLayout>
   );
 }

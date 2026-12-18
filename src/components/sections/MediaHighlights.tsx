@@ -31,7 +31,7 @@ function NewsModal({ item, onClose }: { item: Highlight; onClose: () => void }) 
       {/* Body paragraphs */}
       <div className="space-y-4">
         {item.body.map((para, i) => (
-          <p key={i} className="text-sm text-secondary-300 leading-relaxed">
+          <p key={i} className="text-justify text-sm text-secondary-300 leading-relaxed">
             {para}
           </p>
         ))}

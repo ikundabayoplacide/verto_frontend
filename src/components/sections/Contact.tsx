@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useSubmitContactMutation } from '../../app/api';
+import { useParams } from 'react-router-dom';
+import { useGetServicesQuery, useSubmitContactMutation } from '../../app/api';
 import { Alert } from '../ui/Alert';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
@@ -23,7 +24,10 @@ interface FormState { name: string; email: string; phone: string; service: strin
 interface FormErrors { name?: string; email?: string; service?: string; message?: string; }
 
 export function Contact() {
-  const [form, setForm] = useState<FormState>({ name: '', email: '', phone: '', service: '', message: '' });
+  const { slug } = useParams<{ slug: string }>();
+  const { data: services = [] } = useGetServicesQuery(undefined, { skip: !slug });
+  const service = slug ? services.find((item) => item.slug === slug) : undefined;
+  const [form, setForm] = useState<FormState>({ name: '', email: '', phone: '', service: service?.slug ?? '', message: '' });
   const [errors, setErrors] = useState<FormErrors>({});
   const [submit, { isLoading }] = useSubmitContactMutation();
   const [success, setSuccess] = useState(false);
@@ -34,7 +38,7 @@ export function Contact() {
     if (!form.name.trim())    e.name    = 'Full name is required.';
     if (!form.email.trim())   e.email   = 'Email address is required.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Enter a valid email.';
-    if (!form.service)        e.service = 'Please select a service.';
+    if (!service && !form.service) e.service = 'Please select a service.';
     if (!form.message.trim()) e.message = 'Message is required.';
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -48,12 +52,13 @@ export function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
     if (!validate()) return;
     try {
-      await submit({ name: form.name, email: form.email, phone: form.phone, subject: form.service, message: form.message }).unwrap();
+      await submit({ name: form.name, email: form.email, phone: form.phone, subject: service?.title ?? form.service, message: form.message }).unwrap();
       setSuccess(true);
       setServerError('');
-      setForm({ name: '', email: '', phone: '', service: '', message: '' });
+      setForm({ name: '', email: '', phone: '', service: service?.slug ?? '', message: '' });
     } catch {
       setServerError('Something went wrong. Please try again later.');
     }
@@ -78,7 +83,9 @@ export function Contact() {
         <Input label="Phone Number" placeholder="+250 788 359 600" value={form.phone} onChange={handleChange('phone')} fullWidth type="tel" autoComplete="tel" />
       </div>
       <Input label="Email Address" placeholder="you@example.com" value={form.email} onChange={handleChange('email')} error={errors.email} fullWidth required type="email" autoComplete="email" />
-      <Select label="Service of Interest" options={SERVICE_OPTIONS} value={form.service} onChange={handleChange('service')} error={errors.service} fullWidth />
+      {service
+        ? <Input label="Service of Interest" value={service.title} readOnly fullWidth />
+        : <Select label="Service of Interest" options={SERVICE_OPTIONS} value={form.service} onChange={handleChange('service')} error={errors.service} fullWidth />}
       <Textarea label="Message" placeholder="Tell us about your project or inquiry..." value={form.message} onChange={handleChange('message')} error={errors.message} fullWidth rows={5} />
       <Button type="submit" variant="primary" size="lg" fullWidth loading={isLoading}>
         Send Message

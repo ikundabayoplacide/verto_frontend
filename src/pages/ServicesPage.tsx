@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useGetServicesQuery } from '../app/api';
 import { Navbar } from '../components/layout/Navbar';
@@ -7,6 +7,8 @@ import { ImigongoPattern } from '../components/common/ImigongoPattern';
 import { CapabilityIcon } from '../components/common/CapabilityIcon';
 import { normalizeCapabilities } from '../data/capabilities';
 import type { Capability } from '../data/capabilities';
+import { Contact } from '../components/sections/Contact';
+import { Modal } from '../components/ui/Modal';
 
 type Service = {
   id: string;
@@ -84,6 +86,7 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
 }
 
 function ServiceDetail({ service, services }: { service: Service; services: Service[] }) {
+  const [contactOpen, setContactOpen] = useState(false);
   const related = services.filter((item) => item.slug !== service.slug).slice(0, 3);
 
   return (
@@ -116,28 +119,34 @@ function ServiceDetail({ service, services }: { service: Service; services: Serv
               {service.description.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
             </div>
           </article>
-          {service.highlights?.length > 0 && <aside className="rounded-3xl border border-secondary-200 bg-primary-50 p-7 md:p-8">
-            <div className="flex items-center gap-4">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-accent-500 text-xl font-black text-white">V</span>
-              <div>
-                <p className="text-xs font-black uppercase tracking-[0.2em] text-accent-600">What we deliver</p>
-                {/* <h2 className="mt-1 text-2xl font-black text-primary-900">Key capabilities</h2> */}
+          {service.highlights?.length > 0 && <aside aria-labelledby="service-capabilities" className="rounded-2xl border border-secondary-100 bg-secondary-50 p-5 md:p-8">
+            <div className="mb-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                <span aria-hidden="true" className="h-7 w-1 shrink-0 rounded-full bg-accent-500" />
+                <h2 id="service-capabilities" className="text-2xl font-bold tracking-tight text-primary-900">What we deliver</h2>
               </div>
+              <button type="button" onClick={() => setContactOpen(true)} aria-haspopup="dialog" className="inline-flex w-fit shrink-0 items-center justify-center gap-3 rounded-lg bg-primary-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-800">Discuss your needs <span aria-hidden="true">&rarr;</span></button>
             </div>
-            <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {normalizeCapabilities(service.highlights).map((highlight, index) => (
-                <li key={index} className="flex items-center gap-3 text-sm font-medium leading-relaxed text-secondary-700">
-                  <CapabilityIcon capability={highlight} />
-                  {highlight.label}
+                <li key={index} className="flex min-h-28 items-center gap-5 py-3">
+                  <div className="shrink-0 drop-shadow-lg">
+                    <div className="grid h-24 w-24 place-items-center bg-white" style={{ clipPath: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)' }}>
+                      <CapabilityIcon capability={highlight} variant="detail" />
+                    </div>
+                  </div>
+                  <span className="min-w-0 break-words text-base font-semibold leading-snug text-primary-900 lg:text-lg">{highlight.label}</span>
                 </li>
               ))}
             </ul>
-            <div className="mt-8 flex justify-end">
-              <Link to="/contact" className="inline-flex w-full items-center justify-center rounded-xl bg-primary-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-800 sm:w-auto">Discuss your needs</Link>
-            </div>
           </aside>}
         </div>
       </section>
+
+      <Modal open={contactOpen} onClose={() => setContactOpen(false)} title="Discuss your needs" size="md">
+        <p className="mb-6 text-sm leading-6 text-secondary-300">Tell us what you need for {service.title}. We’ll get back to you within 24 hours.</p>
+        <Contact />
+      </Modal>
 
       {related.length > 0 && (
         <section className="bg-primary-50 py-16 md:py-20">
@@ -229,10 +238,10 @@ export default function ServicesPage() {
   }, [selected]);
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen bg-white [&>section_p]:text-justify">
       <Navbar />
       {selected ? (
-        <ServiceDetail service={selected} services={data} />
+        <ServiceDetail key={selected.slug} service={selected} services={data} />
       ) : slug ? (
         <section className="min-h-[70vh] px-6 pt-40 text-center">
           <p className="text-xs font-black uppercase tracking-[0.2em] text-accent-600">Service not found</p>

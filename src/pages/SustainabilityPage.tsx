@@ -47,7 +47,7 @@ export default function SustainabilityPage() {
   const { data: apiCommitments } = useGetSustainabilityCommitmentsQuery();
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen bg-white [&>section_p]:text-justify">
       <Navbar />
       <SustainabilityHero />
       <SustainabilityPillars pillars={apiPillars} />

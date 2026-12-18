@@ -23,7 +23,7 @@ export default function AboutPage() {
   const { data: apiPartners } = useGetPartnersQuery();
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen bg-white [&>section_p]:text-justify">
       <Navbar />
       <AboutHero />
       <AboutMission />

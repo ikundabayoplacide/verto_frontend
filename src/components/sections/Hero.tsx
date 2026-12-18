@@ -1,48 +1,153 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useGetHeroSlidesQuery } from '../../app/api';
 
-// const IMG = { sun: 'https://rcb.rw/svgs/sun.svg' };
+const FADE_MS = 2000;
+const IMAGE_DURATION_MS = 7000;
+const DEFAULT_SLIDES = ['/images/vero3.mp4', '/images/vero2.mp4', '/images/vero1.mp4']
+  .map((videoUrl) => ({ id: videoUrl, videoUrl, imageUrl: '' }));
 
-const VIDEOS = [
-  '/images/vero3.mp4',
-  '/images/vero2.mp4',
-  '/images/vero1.mp4',
-  
-];
+type HeroSlide = { id: string | number; videoUrl?: string; imageUrl?: string };
 
-const DEFAULT_SLIDES = VIDEOS.map((videoUrl) => ({ id: videoUrl, videoUrl, imageUrl: '/images/City.jpg' }));
+function HeroSkeleton() {
+  return (
+    <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-primary-900">
+      <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-primary-700 via-primary-800 to-primary-900 motion-reduce:animate-none" />
+    </div>
+  );
+}
+
+function HeroMedia({ slide, index, active, incoming, visible, loop, onStarted, onAdvance, onFailure }: {
+  slide: HeroSlide;
+  index: number;
+  active: boolean;
+  incoming: boolean;
+  visible: boolean;
+  loop: boolean;
+  onStarted: (index: number) => void;
+  onAdvance: () => void;
+  onFailure: (index: number) => void;
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [ready, setReady] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const showVideo = Boolean(slide.videoUrl) && !videoFailed;
+  const loading = active && !ready && !failed;
+
+  const handleError = useCallback(() => {
+    setReady(false);
+    if (showVideo && slide.imageUrl) setVideoFailed(true);
+    else { setFailed(true); onFailure(index); }
+  }, [showVideo, slide.imageUrl, onFailure, index]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !showVideo) return;
+    if (active) {
+      void video.play().catch((error: unknown) => {
+        if (!(error instanceof DOMException && error.name === 'AbortError')) handleError();
+      });
+    } else {
+      video.pause();
+      video.currentTime = 0;
+    }
+    return () => video.pause();
+  }, [active, showVideo, handleError]);
+
+  useEffect(() => {
+    if (!active || showVideo || !ready || failed) return;
+    onStarted(index);
+    if (incoming || loop) return;
+    const timer = window.setTimeout(onAdvance, IMAGE_DURATION_MS - FADE_MS);
+    return () => window.clearTimeout(timer);
+  }, [active, showVideo, ready, failed, incoming, loop, index, onStarted, onAdvance]);
+
+  return (
+    <div aria-hidden={!active} aria-busy={loading} className={`absolute inset-0 transition-opacity duration-[2000ms] ease-in-out motion-reduce:transition-none ${incoming ? 'z-[1]' : 'z-0'} ${visible ? 'opacity-100' : 'opacity-0'}`}>
+      {loading && !incoming && <><HeroSkeleton /><span role="status" className="sr-only">Loading hero background</span></>}
+      {showVideo
+        ? <video ref={videoRef} src={slide.videoUrl} muted playsInline preload="auto" loop={loop} onPlaying={() => { setReady(true); onStarted(index); }} onTimeUpdate={(event) => {
+            const video = event.currentTarget;
+            if (active && !incoming && !loop && Number.isFinite(video.duration) && video.duration - video.currentTime <= Math.min(FADE_MS / 1000, video.duration / 2)) onAdvance();
+          }} onEnded={() => { if (active && !incoming && !loop) onAdvance(); }} onError={handleError} className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 motion-reduce:transition-none ${ready ? 'opacity-100' : 'opacity-0'}`} />
+        : slide.imageUrl && !failed && <img src={slide.imageUrl} alt="" onLoad={() => setReady(true)} onError={handleError} className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 motion-reduce:transition-none ${ready ? 'opacity-100' : 'opacity-0'}`} />}
+    </div>
+  );
+}
+
+function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
+  const [current, setCurrent] = useState(0);
+  const [requested, setRequested] = useState(false);
+  const [fading, setFading] = useState(false);
+  const [unavailable, setUnavailable] = useState<number[]>([]);
+  let next: number | null = null;
+  for (let step = 1; step < slides.length; step++) {
+    const candidate = (current + step) % slides.length;
+    if (!unavailable.includes(candidate)) { next = candidate; break; }
+  }
+
+  const advance = useCallback(() => {
+    if (next !== null) setRequested(true);
+  }, [next]);
+
+  const onStarted = useCallback((index: number) => {
+    if (requested && index === next) setFading(true);
+  }, [requested, next]);
+
+  const onFailure = useCallback((index: number) => {
+    setUnavailable((previous) => previous.includes(index) ? previous : [...previous, index]);
+    if (index === current) setRequested(true);
+    if (index !== current) setFading(false);
+  }, [current]);
+
+  useEffect(() => {
+    if (!fading || next === null) return;
+    const timer = window.setTimeout(() => {
+      setCurrent(next);
+      setRequested(false);
+      setFading(false);
+    }, FADE_MS);
+    return () => window.clearTimeout(timer);
+  }, [fading, next]);
+
+  return <div className="absolute inset-0 bg-primary-900">
+    {[current, ...(next === null ? [] : [next])].map((index) => <HeroMedia
+      key={`${index}:${slides[index].id}`}
+      slide={slides[index]}
+      index={index}
+      active={index === current || requested}
+      incoming={index !== current}
+      visible={index === current || fading}
+      loop={next === null}
+      onStarted={onStarted}
+      onAdvance={advance}
+      onFailure={onFailure}
+    />)}
+  </div>;
+}
 
 function HeroBackground() {
-  const { data } = useGetHeroSlidesQuery();
+  const { data, isLoading } = useGetHeroSlidesQuery();
   const slides = useMemo(() => {
     const active = (data ?? []).filter((slide) => slide.active !== false && (slide.videoUrl || slide.imageUrl));
     return active.length ? [...active].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)) : DEFAULT_SLIDES;
   }, [data]);
-  const [current, setCurrent] = useState(0);
-  const [failedVideo, setFailedVideo] = useState('');
-  const slide = slides[current % slides.length];
-  const videoUrl = slide.videoUrl || '';
-  const showVideo = videoUrl && videoUrl !== failedVideo;
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => setCurrent((index) => (index + 1) % slides.length), showVideo ? 30000 : 7000);
-    return () => window.clearTimeout(timer);
-  }, [current, slides, showVideo]);
+  if (isLoading) return <><HeroSkeleton /><span role="status" className="sr-only">Loading hero background</span></>;
 
-  return <>
-    <img src={slide.imageUrl || '/images/City.jpg'} alt="" className="absolute inset-0 h-full w-full object-cover" />
-    {showVideo && <video key={videoUrl} src={videoUrl} autoPlay muted playsInline loop={slides.length === 1} onEnded={() => setCurrent((index) => (index + 1) % slides.length)} onError={() => setFailedVideo(videoUrl)} className="absolute inset-0 h-full w-full object-cover" />}
-  </>;
+  return <HeroCarousel key={slides.map((slide) => `${slide.id}:${slide.videoUrl}:${slide.imageUrl}`).join('|')} slides={slides} />;
 }
 
 export function Hero() {
   return (
-    <section className="relative min-h-[100svh] w-full overflow-hidden">
-      <HeroBackground />
-      <div className="absolute inset-0 bg-gradient-to-r from-primary-900/90 via-primary-900/60 to-primary-900/30" />
+    <section className="relative isolate min-h-[100svh] w-full overflow-hidden">
+      <div className="absolute inset-0 z-0 overflow-hidden">
+        <HeroBackground />
+      </div>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-primary-900/90 via-primary-900/60 to-primary-900/30" />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 pt-20 md:pt-20 ">
+      <div className="relative z-20 max-w-7xl mx-auto px-6 lg:px-10 pt-20 md:pt-20 ">
         <span data-reveal className="flex items-center gap-3 mb-6">
           <span aria-hidden="true" className="w-8 h-px bg-accent-400" />
           <span className="text-xs font-bold text-accent-400 uppercase tracking-[0.2em]">Financial &amp; Investment Advisory</span>
@@ -76,7 +181,7 @@ export function Hero() {
 
       {/* <img src={IMG.sun} aria-hidden="true" className="absolute -top-10 -right-10 w-[420px] opacity-10 pointer-events-none select-none" /> */}
 
-      <svg viewBox="0 0 1440 120" className="absolute bottom-0 inset-x-0 w-full text-white" preserveAspectRatio="none">
+      <svg aria-hidden="true" viewBox="0 0 1440 120" className="pointer-events-none absolute bottom-0 inset-x-0 z-20 w-full text-white" preserveAspectRatio="none">
         <polygon points="0,120 0,60 240,90 480,40 720,80 960,30 1200,70 1440,20 1440,120" fill="currentColor" />
       </svg>
     </section>

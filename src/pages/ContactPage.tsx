@@ -48,7 +48,7 @@ const INFO = [
 
 export default function ContactPage() {
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen bg-white [&>section_p]:text-justify">
       <Navbar />
 
       {/* ── Hero ── */}

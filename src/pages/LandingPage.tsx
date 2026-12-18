@@ -50,7 +50,7 @@ export default function LandingPage() {
   // const { data: apiStats } = useGetStatsQuery();
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen bg-white [&>section_p:not(.text-left)]:text-justify">
       <Navbar />
       <Hero />
       <Partners />

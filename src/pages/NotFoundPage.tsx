@@ -22,7 +22,7 @@ export default function NotFoundPage() {
                 <br />
                 <span className="text-primary-500">Found.</span>
               </h1>
-              <p className="text-secondary-500 leading-relaxed max-w-md">
+              <p className="text-justify text-secondary-500 leading-relaxed max-w-md">
                 The page you're looking for doesn't exist, has been moved, or
                 the URL is incorrect. Let's get you back on track.
               </p>
