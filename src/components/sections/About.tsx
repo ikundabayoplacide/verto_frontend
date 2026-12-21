@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 export function About() {
   return (
     <section id="about" className="relative bg-secondary-50 overflow-hidden">
-      <div className=" mx-auto gap-3  lg:px-10 grid lg:grid-cols-2 items-center relative">
+      <div className="relative mx-auto grid items-center gap-6 px-4 py-8 sm:px-6 lg:grid-cols-2 lg:gap-10 lg:px-10">
         <div data-reveal="left" className="hidden md:flex justify-center">
           {/* <DotLottieReact src="/Team.lottie" loop autoplay style={{ width: '1000px', height: '600px' }} /> */}
           <img

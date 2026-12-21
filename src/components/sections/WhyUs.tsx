@@ -1,4 +1,5 @@
 import { useGetCoreValuesQuery } from '../../app/api';
+import { useState } from 'react';
 
 const DEFAULT_REASONS = [
   {
@@ -47,6 +48,8 @@ const REASON_ICONS = DEFAULT_REASONS.map(r => r.icon);
 
 export function WhyUs() {
   const { data: apiValues = [] } = useGetCoreValuesQuery();
+  const [active, setActive] = useState(0);
+  const [dragStart, setDragStart] = useState<number | null>(null);
   const items = apiValues.length
     ? apiValues.map((v, i) => ({
         num: String(i + 1).padStart(2, '0'),
@@ -69,47 +72,65 @@ export function WhyUs() {
           </h2>
         </div>
 
-        {items.length > 4 ? (
-          <div data-reveal className="scroll-container">
-            <div className="scroll-content">
-              {[...items, ...items].map((r, i) => (
-                <div
-                  key={`${r.num}-${i}`}
-                  aria-hidden={i >= items.length}
-                  className="group flex w-[280px] shrink-0 flex-col gap-5 rounded-2xl border border-secondary-200 bg-white p-7 transition-all duration-300 hover:-translate-y-1 hover:border-accent-400 hover:shadow-lg"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-accent-100 bg-accent-50 text-accent-600 transition-colors duration-300 group-hover:border-accent-500 group-hover:bg-accent-500 group-hover:text-white">
-                      {r.icon}
-                    </div>
-                    <span className="text-3xl font-black tabular-nums text-secondary-100">{r.num}</span>
-                  </div>
-                  <div>
-                    <h3 className="mb-2 text-base font-black uppercase tracking-wide text-primary-900">{r.title}</h3>
-                    <p className="text-left text-sm leading-relaxed text-secondary-500">{r.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div data-reveal className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {items.map((r) => (
-              <div key={r.num} className="group flex flex-col gap-5 rounded-2xl border border-secondary-200 bg-white p-7 transition-all duration-300 hover:-translate-y-1 hover:border-accent-400 hover:shadow-lg">
+        <div
+          className="relative h-[400px] overflow-hidden touch-pan-y [perspective:1100px] sm:h-[420px]"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Why choose Verto"
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowRight') setActive((current) => (current + 1) % items.length);
+            if (event.key === 'ArrowLeft') setActive((current) => (current - 1 + items.length) % items.length);
+          }}
+          onPointerDown={(event) => setDragStart(event.clientX)}
+          onPointerUp={(event) => {
+            if (dragStart !== null && Math.abs(event.clientX - dragStart) > 40) {
+              setActive((current) => (current + (event.clientX < dragStart ? 1 : -1) + items.length) % items.length);
+            }
+            setDragStart(null);
+          }}
+          onPointerCancel={() => setDragStart(null)}
+        >
+          {items.map((r, index) => {
+            let distance = index - active;
+            if (distance > items.length / 2) distance -= items.length;
+            if (distance < -items.length / 2) distance += items.length;
+            const visible = Math.abs(distance) <= 1;
+            return (
+              <article
+                key={r.num}
+                aria-hidden={!visible}
+                className="absolute left-1/2 top-1/2 flex w-[min(84vw,350px)] flex-col gap-5 rounded-2xl border border-secondary-200 bg-white p-6 shadow-xl transition-[transform,opacity,filter] duration-500 ease-out sm:w-[350px] sm:p-7"
+                style={{
+                  transform: `translate(-50%, -50%) translateX(${distance * 380}px) rotateY(${distance * -20}deg) scale(${distance === 0 ? 1 : 0.82})`,
+                  opacity: visible ? (distance === 0 ? 1 : 0.58) : 0,
+                  filter: distance === 0 ? 'none' : 'brightness(.85)',
+                  borderColor: distance === 0 ? undefined : 'transparent',
+                  boxShadow: distance === 0 ? undefined : 'none',
+                  zIndex: 10 - Math.abs(distance),
+                  pointerEvents: distance === 0 ? 'auto' : 'none',
+                }}
+              >
                 <div className="flex items-center justify-between">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-accent-100 bg-accent-50 text-accent-600 transition-colors duration-300 group-hover:border-accent-500 group-hover:bg-accent-500 group-hover:text-white">
-                    {r.icon}
-                  </div>
-                  <span className="text-3xl font-black tabular-nums text-secondary-100">{r.num}</span>
+                  <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-accent-100 bg-accent-50 text-accent-600">{r.icon}</div>
+                  <span className="text-3xl font-black tabular-nums text-secondary-200">{r.num}</span>
                 </div>
                 <div>
                   <h3 className="mb-2 text-base font-black uppercase tracking-wide text-primary-900">{r.title}</h3>
-                  <p className="text-left text-sm leading-relaxed text-secondary-500">{r.desc}</p>
+                  <p className="text-justify text-sm leading-relaxed text-secondary-600 [text-justify:inter-word] [word-spacing:-0.025em]">{r.desc}</p>
                 </div>
-              </div>
-            ))}
+              </article>
+            );
+          })}
+        </div>
+
+        <div className="mt-2 flex items-center justify-center gap-5">
+          <button type="button" onClick={() => setActive((current) => (current - 1 + items.length) % items.length)} aria-label="Previous reason" className="grid h-10 w-10 place-items-center rounded-full border border-secondary-300 text-primary-800 transition hover:border-accent-500 hover:text-accent-600">‹</button>
+          <div className="flex gap-2">
+            {items.map((r, index) => <button key={r.num} type="button" onClick={() => setActive(index)} aria-label={`Show ${r.title}`} aria-current={index === active ? 'true' : undefined} className={`h-2 rounded-full transition-all ${index === active ? 'w-6 bg-accent-500' : 'w-2 bg-secondary-300 hover:bg-secondary-500'}`} />)}
           </div>
-        )}
+          <button type="button" onClick={() => setActive((current) => (current + 1) % items.length)} aria-label="Next reason" className="grid h-10 w-10 place-items-center rounded-full border border-secondary-300 text-primary-800 transition hover:border-accent-500 hover:text-accent-600">›</button>
+        </div>
       </div>
     </section>
   );

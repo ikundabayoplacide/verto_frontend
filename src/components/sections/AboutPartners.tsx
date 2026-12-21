@@ -17,18 +17,30 @@ export function AboutPartners({ partners: items }: { partners?: any[] }) {
           </p>
         </div>
 
-        <div className="overflow-x-auto pb-4 scroll-smooth" data-reveal>
-          <div className="flex w-max min-w-full justify-center gap-8">
-            {items.map((p) => (
-              <div
-                key={p.id ?? p.name}
-                className="flex min-w-[180px] shrink-0 items-center justify-center rounded-2xl border border-secondary-200 bg-secondary-50 p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-300 hover:shadow-md"
-              >
-                <img
-                  src={p.logo}
-                  alt={p.name}
-                  className="max-h-20 max-w-full object-contain transition-all duration-300 hover:grayscale-0"
-                />
+        <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)]" data-reveal>
+          <div className="partner-marquee flex w-max gap-4 sm:gap-6">
+            {[0, 1].map((copy) => (
+              <div key={copy} className="flex shrink-0 gap-4 sm:gap-6" aria-hidden={copy === 1}>
+                {items.map((p, index) => (
+                  <div
+                    key={`${p.id ?? p.name}-${index}`}
+                    className="flex h-[132px] w-[180px] shrink-0 items-center justify-center"
+                  >
+                    {p.website ? (
+                      <a
+                        href={/^(https?:)?\/\//i.test(p.website) ? p.website : `https://${p.website}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Visit ${p.name} website`}
+                        tabIndex={copy === 0 ? 0 : -1}
+                      >
+                        <img src={p.logo} alt={copy === 0 ? p.name : ''} className="max-h-20 max-w-full object-contain" />
+                      </a>
+                    ) : (
+                      <img src={p.logo} alt={copy === 0 ? p.name : ''} className="max-h-20 max-w-full object-contain" />
+                    )}
+                  </div>
+                ))}
               </div>
             ))}
           </div>

@@ -191,6 +191,31 @@ body::-webkit-scrollbar-thumb   { background: transparent; }
   100% { transform: translateX(-50%); }
 }
 
+@keyframes testimonial-enter-right {
+  from { opacity: 0; transform: translateX(48px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes testimonial-enter-left {
+  from { opacity: 0; transform: translateX(-48px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.testimonial-slide-in-right { animation: testimonial-enter-right 420ms ease-out both; }
+.testimonial-slide-in-left { animation: testimonial-enter-left 420ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .testimonial-slide-in-right,
+  .testimonial-slide-in-left { animation: none; }
+}
+
+.partner-marquee {
+  animation: scroll-left 30s linear infinite;
+}
+.partner-marquee:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .partner-marquee { animation: none; }
+}
+
 @keyframes about-card-reveal {
   0%   { opacity: 0; transform: translateX(72px); }
   100% { opacity: 1; transform: translateX(0);    }

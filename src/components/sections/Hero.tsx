@@ -147,7 +147,7 @@ export function Hero() {
       </div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-primary-900/90 via-primary-900/60 to-primary-900/30" />
 
-      <div className="relative z-20 max-w-7xl mx-auto px-6 lg:px-10 pt-20 md:pt-20 ">
+      <div className="relative z-20 max-w-7xl mx-auto px-6 lg:px-10 pt-30 md:pt-32 ">
         <span data-reveal className="flex items-center gap-3 mb-6">
           <span aria-hidden="true" className="w-8 h-px bg-accent-400" />
           <span className="text-xs font-bold text-accent-400 uppercase tracking-[0.2em]">Financial &amp; Investment Advisory</span>
